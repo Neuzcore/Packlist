@@ -4,35 +4,40 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Packliste</title>
-<meta name="theme-color" content="#2563eb">
+<meta name="theme-color" content="#b85c38">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Packliste">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#f5f7fb;
+    /* Travel-themed palette: warm parchment, terracotta, deep teal */
+    --bg:#faf7f2;              /* warm off-white parchment */
     --surface:#ffffff;
-    --surface-soft:#f0f3f9;
-    --border:#e1e6ef;
-    --border-strong:#cbd3e1;
-    --text:#0f172a;
-    --muted:#64748b;
-    --accent:#2563eb;
-    --accent-dim:#3b82f6;
-    --accent-soft:#e0e9fb;
-    --green:#16a34a;
-    --green-soft:#dcfce7;
-    --amber:#d97706;
-    --amber-soft:#fef3c7;
-    --red:#dc2626;
-    --red-soft:#fee2e2;
-    --shadow-sm:0 1px 2px rgba(15,23,42,0.04);
-    --shadow:0 2px 8px rgba(15,23,42,0.06);
-    --shadow-lg:0 12px 32px rgba(15,23,42,0.12);
+    --surface-soft:#f4ede0;    /* soft sand */
+    --surface-warm:#ede4d3;    /* deeper sand for headers */
+    --border:#e5dccb;
+    --border-strong:#cdc0a8;
+    --text:#2b2417;            /* dark espresso, easier than pure black */
+    --text-soft:#4a4032;
+    --muted:#8a7d68;
+    --accent:#b85c38;          /* terracotta, like ticket stamps */
+    --accent-dim:#9d4a2a;
+    --accent-soft:#f5e3d8;
+    --accent2:#2d6a6f;         /* deep teal, like old globes */
+    --accent2-soft:#d9e6e7;
+    --green:#5a7a3e;           /* moss, not neon */
+    --green-soft:#e5ecd9;
+    --amber:#a06820;           /* warm amber, like vintage paper */
+    --amber-soft:#f2e6d0;
+    --red:#a83838;
+    --red-soft:#f3dada;
+    --shadow-sm:0 1px 2px rgba(60,40,20,0.04);
+    --shadow:0 2px 8px rgba(60,40,20,0.07);
+    --shadow-lg:0 12px 32px rgba(60,40,20,0.14);
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{
@@ -49,8 +54,8 @@
   /* ── HEADER ─────────────────────────────────────────────── */
   header{padding:18px 0 0;margin-bottom:14px}
   .header-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-  .logo{font-family:'Fraunces',serif;font-weight:600;font-size:24px;letter-spacing:-0.02em;color:var(--text);line-height:1}
-  .logo .accent{color:var(--accent)}
+  .logo{font-family:'Instrument Serif',serif;font-size:30px;letter-spacing:-0.01em;color:var(--text);line-height:1}
+  .logo .accent{color:var(--accent);font-style:italic}
   .version{color:var(--muted);font-size:10px;opacity:0.55;margin-left:6px;font-weight:400}
 
   /* Cloud sync pill */
@@ -117,7 +122,7 @@
     background:var(--surface);border:1px dashed var(--border-strong);
     border-radius:14px;margin:14px 0;
   }
-  .empty h3{font-family:'Fraunces',serif;font-weight:600;font-size:22px;color:var(--text);margin-bottom:6px}
+  .empty h3{font-family:'Instrument Serif',serif;font-size:28px;color:var(--text);margin-bottom:8px;letter-spacing:-0.01em}
   .empty p{font-size:14px;max-width:480px;margin:0 auto 16px}
 
   /* ── CATEGORY SECTIONS ──────────────────────────────────── */
@@ -244,29 +249,35 @@
   /* ── TRIPS GRID ─────────────────────────────────────────── */
   .trips-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
   .trip-card{
-    background:var(--surface);border:1px solid var(--border);border-radius:14px;
-    padding:18px;box-shadow:var(--shadow-sm);cursor:pointer;
+    background:var(--surface);border:1px solid var(--border);border-radius:10px;
+    padding:18px 18px 16px 22px;box-shadow:var(--shadow-sm);cursor:pointer;
     transition:all .15s;display:flex;flex-direction:column;gap:10px;
+    position:relative;overflow:hidden;
   }
+  .trip-card::before{
+    content:'';position:absolute;left:0;top:0;bottom:0;width:5px;
+    background:var(--accent);
+  }
+  .trip-card.archived::before{background:var(--muted)}
   .trip-card:hover{border-color:var(--accent);box-shadow:var(--shadow);transform:translateY(-1px)}
-  .trip-card.archived{opacity:0.75}
+  .trip-card.archived{opacity:0.78}
   .trip-name{
-    font-family:'Fraunces',serif;font-weight:600;font-size:19px;color:var(--text);
-    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-family:'Instrument Serif',serif;font-size:24px;color:var(--text);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-0.01em;line-height:1.1;
   }
-  .trip-dates{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .trip-dates{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;letter-spacing:0.06em;text-transform:uppercase;font-weight:500}
   .trip-progress{
-    height:6px;background:var(--surface-soft);border-radius:999px;overflow:hidden;
+    height:5px;background:var(--surface-soft);border-radius:999px;overflow:hidden;
   }
   .trip-progress-bar{
-    height:100%;background:var(--accent);border-radius:999px;transition:width .3s;
+    height:100%;background:var(--accent2);border-radius:999px;transition:width .3s;
   }
   .trip-stats{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
   .trip-stats strong{color:var(--text);font-weight:600}
 
   /* ── DIALOG ─────────────────────────────────────────────── */
   .dialog-backdrop{
-    position:fixed;inset:0;background:rgba(15,23,42,0.55);backdrop-filter:blur(4px);
+    position:fixed;inset:0;background:rgba(43,36,23,0.5);backdrop-filter:blur(4px);
     display:none;align-items:center;justify-content:center;z-index:100;padding:20px;
   }
   .dialog-backdrop.open{display:flex}
@@ -279,7 +290,7 @@
     padding:20px 24px 14px;border-bottom:1px solid var(--border);
     display:flex;justify-content:space-between;align-items:center;
   }
-  .dialog-header h2{font-family:'Fraunces',serif;font-weight:600;font-size:22px}
+  .dialog-header h2{font-family:'Instrument Serif',serif;font-size:28px;letter-spacing:-0.01em;color:var(--text)}
   .dialog-close{
     width:32px;height:32px;border:none;background:none;cursor:pointer;
     color:var(--muted);font-size:22px;border-radius:8px;
@@ -305,7 +316,7 @@
     padding:12px 14px;margin-bottom:12px;
     display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;
   }
-  .trip-header-info h2{font-family:'Fraunces',serif;font-weight:600;font-size:20px;letter-spacing:-0.01em;line-height:1.1}
+  .trip-header-info h2{font-family:'Instrument Serif',serif;font-size:26px;letter-spacing:-0.01em;line-height:1.05;color:var(--text)}
   .trip-header-info .sub{font-size:12px;color:var(--muted);margin-top:3px}
   .trip-header-info .sub strong{color:var(--text);font-weight:600}
   .trip-header-actions{display:flex;gap:6px;flex-wrap:wrap}
@@ -330,7 +341,7 @@
 
   /* Section heading for forms */
   h3.section{
-    font-family:'Fraunces',serif;font-weight:600;font-size:15px;color:var(--text);
+    font-family:'Instrument Serif',serif;font-size:18px;color:var(--text);
     margin:18px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--border);
   }
   h3.section:first-child{margin-top:0}
@@ -344,7 +355,7 @@
   /* Help text near checks */
   .toast{
     position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
-    background:var(--text);color:#fff;padding:10px 18px;border-radius:999px;
+    background:var(--text);color:var(--bg);padding:10px 18px;border-radius:999px;
     font-size:13px;font-weight:500;box-shadow:var(--shadow-lg);
     opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:200;
   }
@@ -355,7 +366,7 @@
 <div class="container">
   <header>
     <div class="header-row">
-      <div class="logo">Pack<span class="accent">liste</span><span class="version" id="versionLabel">v1.1.0</span></div>
+      <div class="logo">Pack<span class="accent">liste</span><span class="version" id="versionLabel">v1.2.0</span></div>
       <button class="cloud-pill off" id="cloudPill" onclick="openCloudDialog()">
         <span class="dot"></span>
         <span id="cloudLabel">Lokal</span>
@@ -507,7 +518,7 @@
 /* ════════════════════════════════════════════════════════════
    ZUSTAND
    ════════════════════════════════════════════════════════════ */
-const VERSION = 'v1.1.0';
+const VERSION = 'v1.2.0';
 const STORAGE_KEY = 'packliste_state_v1';
 const CRED_KEY = 'packliste_cloud_cred';
 
@@ -911,7 +922,7 @@ function renderItemsByCategory(scope, items, withChecks, hidePacked=false){
           <div class="cat-foot">
             <button type="button" class="cat-add-btn js-toggle-add" data-target="${addId}">+ Artikel hinzufügen</button>
             <form class="cat-add-form js-add-form" id="${addId}" data-scope="${escapeHtml(scope)}" data-cat="${escapeHtml(cat)}">
-              <input type="number" min="1" value="1" name="qty" title="Menge">
+              ${withChecks ? '<input type="number" min="1" value="1" name="qty" title="Menge">' : ''}
               <input type="text" name="name" placeholder="Artikelname" required>
               <input type="text" name="note" placeholder="Notiz (optional)">
               <button class="btn primary small" type="submit">Hinzufügen</button>
@@ -929,10 +940,13 @@ function renderItem(scope, it, withChecks){
   const checkEl = withChecks
     ? `<div class="check ${checked}" onclick="togglePacked('${scope}','${it.id}')"></div>`
     : `<div class="check disabled"></div>`;
+  const qtyEl = withChecks
+    ? `<div class="qty-badge js-qty-badge" data-scope="${escapeHtml(scope)}" data-id="${it.id}" title="Klick: Menge ändern">${it.qty}</div>`
+    : '';
   return `
     <div class="item ${it.packed?'packed':''} ${it.note?'has-note':''}" data-id="${it.id}">
       ${checkEl}
-      <div class="qty-badge js-qty-badge" data-scope="${escapeHtml(scope)}" data-id="${it.id}" title="Klick: Menge ändern">${it.qty}</div>
+      ${qtyEl}
       <div class="item-name js-item-name" data-scope="${escapeHtml(scope)}" data-id="${it.id}">${escapeHtml(it.name)}</div>
       ${it.note ? `<div class="item-note js-item-name" data-scope="${escapeHtml(scope)}" data-id="${it.id}" title="${escapeHtml(it.note)}">${escapeHtml(it.note)}</div>` : ''}
       <div class="item-actions">
@@ -1003,6 +1017,9 @@ function openItemDialog(scope,id){
   document.getElementById('itemName').value = it.name;
   document.getElementById('itemQty').value = it.qty;
   document.getElementById('itemNote').value = it.note || '';
+  // Mengenfeld nur in Reisen anzeigen, nicht in der Standardliste
+  const qtyField = document.getElementById('itemQty').closest('.field');
+  if(qtyField) qtyField.style.display = (scope==='template') ? 'none' : '';
   // category select
   const sel = document.getElementById('itemCategory');
   sel.innerHTML = state.categories.map(c=>`<option value="${escapeHtml(c)}" ${c===it.cat?'selected':''}>${escapeHtml(c)}</option>`).join('');
@@ -1145,8 +1162,10 @@ function saveTrip(){
     const copyFrom = document.getElementById('tripCopyFrom').value;
     let items = [];
     if(copyFrom==='template'){
-      items = state.template.items.map(i => ({...i, id:uid(), packed:false}));
+      // Standardliste hat keine Mengenangabe — starte alle Artikel mit Menge 1
+      items = state.template.items.map(i => ({...i, id:uid(), qty:1, packed:false}));
     } else if(copyFrom){
+      // Bei Kopie aus alter Reise die Mengen mit übernehmen (oft hilfreich: "wie letztes Jahr")
       const src = state.trips.find(t=>t.id===copyFrom);
       if(src) items = src.items.map(i => ({...i, id:uid(), packed:false}));
     }
@@ -1176,7 +1195,7 @@ function copyTemplateInto(tripId){
   for(const src of state.template.items){
     const dupe = trip.items.find(i => i.name.toLowerCase()===src.name.toLowerCase() && i.cat===src.cat);
     if(dupe){ skipped++; continue; }
-    trip.items.push({...src, id:uid(), packed:false});
+    trip.items.push({...src, id:uid(), qty:1, packed:false});
     added++;
   }
   persist(); render();
