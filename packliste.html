@@ -366,7 +366,7 @@
 <div class="container">
   <header>
     <div class="header-row">
-      <div class="logo">Pack<span class="accent">liste</span><span class="version" id="versionLabel">v1.2.0</span></div>
+      <div class="logo">Pack<span class="accent">liste</span><span class="version" id="versionLabel">v1.2.1</span></div>
       <button class="cloud-pill off" id="cloudPill" onclick="openCloudDialog()">
         <span class="dot"></span>
         <span id="cloudLabel">Lokal</span>
@@ -413,6 +413,7 @@
       </div>
     </div>
     <div class="dialog-footer">
+      <button class="btn danger" onclick="deleteTrip()" id="tripDeleteBtn" style="margin-right:auto;display:none">Reise löschen</button>
       <button class="btn" onclick="closeDialog('dlgTrip')">Abbrechen</button>
       <button class="btn primary" onclick="saveTrip()">Speichern</button>
     </div>
@@ -518,7 +519,7 @@
 /* ════════════════════════════════════════════════════════════
    ZUSTAND
    ════════════════════════════════════════════════════════════ */
-const VERSION = 'v1.2.0';
+const VERSION = 'v1.2.1';
 const STORAGE_KEY = 'packliste_state_v1';
 const CRED_KEY = 'packliste_cloud_cred';
 
@@ -1131,6 +1132,7 @@ function newTrip(){
   document.getElementById('tripName').value = '';
   document.getElementById('tripFrom').value = '';
   document.getElementById('tripTo').value = '';
+  document.getElementById('tripDeleteBtn').style.display = 'none';
   const sel = document.getElementById('tripCopyFrom');
   sel.innerHTML = `<option value="template">Standardliste (${state.template.items.length} Artikel)</option>`
     + state.trips.map(t=>`<option value="${t.id}">${escapeHtml(t.name)} (${t.items.length} Artikel)</option>`).join('')
@@ -1148,6 +1150,7 @@ function editTrip(id){
   document.getElementById('tripFrom').value = t.from || '';
   document.getElementById('tripTo').value = t.to || '';
   document.getElementById('copyFromField').style.display = 'none';
+  document.getElementById('tripDeleteBtn').style.display = '';
   openDialog('dlgTrip');
 }
 function saveTrip(){
@@ -1200,6 +1203,22 @@ function copyTemplateInto(tripId){
   }
   persist(); render();
   toast(`${added} Artikel übernommen${skipped?`, ${skipped} bereits vorhanden`:''}.`);
+}
+function deleteTrip(){
+  if(!editingTripId) return;
+  const t = state.trips.find(x=>x.id===editingTripId);
+  if(!t) return;
+  const msg = t.items.length
+    ? `„${t.name}" mit ${t.items.length} Artikel${t.items.length===1?'':'n'} unwiderruflich löschen?`
+    : `„${t.name}" löschen?`;
+  if(!confirm(msg)) return;
+  state.trips = state.trips.filter(x=>x.id!==editingTripId);
+  localStorage.removeItem('packliste_hidepacked_'+editingTripId);
+  editingTripId = null;
+  activeTripId = null;
+  closeDialog('dlgTrip');
+  persist(); render();
+  toast(`„${t.name}" gelöscht.`);
 }
 function archiveTrip(id){
   const t = state.trips.find(x=>x.id===id);
