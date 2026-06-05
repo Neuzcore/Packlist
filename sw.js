@@ -1,4 +1,4 @@
-const CACHE = 'packliste-v4';
+const CACHE = 'packliste-v5';
 const ASSETS = [
   './packliste.html',
   './manifest.json',
@@ -23,9 +23,10 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
-  // Niemals JSONBin- oder andere API-Aufrufe cachen
   const url = new URL(req.url);
+  // Worker- und Fremd-Host-Aufrufe nie abfangen oder cachen
   if (url.hostname !== self.location.hostname) return;
+  if (url.href.includes('workers.dev')) return;
   // Network-first für die App selbst, damit Updates schnell ankommen
   e.respondWith(
     fetch(req)

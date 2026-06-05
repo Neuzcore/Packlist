@@ -366,7 +366,7 @@
 <div class="container">
   <header>
     <div class="header-row">
-      <div class="logo">Pack<span class="accent">liste</span><span class="version" id="versionLabel">v1.2.1</span></div>
+      <div class="logo">Pack<span class="accent">liste</span><span class="version" id="versionLabel">v1.3.0</span></div>
       <button class="cloud-pill off" id="cloudPill" onclick="openCloudDialog()">
         <span class="dot"></span>
         <span id="cloudLabel">Lokal</span>
@@ -464,21 +464,12 @@
     </div>
     <div class="dialog-body">
       <p style="font-size:13px;color:var(--muted);margin-bottom:14px">
-        Trage Bin&nbsp;ID und Master&nbsp;Key deines JSONBin-Accounts ein. Die Daten werden nur in diesem
-        Browser gespeichert, nicht im App-Code. Pro Endgerät einmalig.
+        Trage das Worker Secret ein. Es wird nur in diesem Browser gespeichert, nicht im App-Code.
+        Pro Endgerät einmalig.
       </p>
       <div class="field">
-        <label>Bin ID</label>
-        <input type="text" id="cloudBin" placeholder="z.B. 6a087414250b1311c35c408b" autocomplete="off">
-      </div>
-      <div class="field">
-        <label>Master Key</label>
-        <input type="text" id="cloudKey" placeholder="$2a$10$…" autocomplete="off">
-      </div>
-      <div class="hint" style="color:var(--muted);font-size:12px;margin-top:6px">
-        Tipp: Beim allerersten Einrichten in JSONBin den Bin mit Inhalt
-        <code style="background:var(--surface-soft);padding:1px 5px;border-radius:4px">{"packing":{}}</code>
-        anlegen.
+        <label>Worker Secret</label>
+        <input type="text" id="cloudSecret" placeholder="dein gemeinsames Secret" autocomplete="off">
       </div>
     </div>
     <div class="dialog-footer">
@@ -519,9 +510,11 @@
 /* ════════════════════════════════════════════════════════════
    ZUSTAND
    ════════════════════════════════════════════════════════════ */
-const VERSION = 'v1.2.1';
+const VERSION = 'v1.3.0';
 const STORAGE_KEY = 'packliste_state_v1';
-const CRED_KEY = 'packliste_cloud_cred';
+const SECRET_KEY = 'packliste_app_secret';
+const WORKER_URL = 'https://kv-store.neuzcore.workers.dev';
+const KV_LIBRARY = WORKER_URL + '/packliste/data';
 
 const DEFAULT_CATEGORIES = ['Kleidung','Hygiene','Elektronik','Dokumente','Medikamente','Sonstiges'];
 
@@ -561,45 +554,49 @@ function saveLocal(){
 }
 
 /* ════════════════════════════════════════════════════════════
-   CLOUD-SYNC (JSONBin) – Schlüssel pro Gerät, nie im Code
+   CLOUD-SYNC (Cloudflare KV Worker) – Secret pro Gerät, nie im Code
    ════════════════════════════════════════════════════════════ */
-let JSONBIN_ID=null, JSONBIN_KEY=null, JSONBIN_URL=null;
+let APP_SECRET = null;
 let cloudEnabled=false, cloudStatus='idle';
 let saveDebounce=null;
 
-function loadCloudCreds(){
-  try{
-    const c = JSON.parse(localStorage.getItem(CRED_KEY)||'null');
-    if(c && c.id && c.key){
-      JSONBIN_ID = c.id; JSONBIN_KEY = c.key;
-      JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_ID}`;
-      cloudEnabled = true;
-      return true;
-    }
-  }catch(e){}
+function loadAppSecret(){
+  const s = localStorage.getItem(SECRET_KEY);
+  if(s && s.trim()){
+    APP_SECRET = s.trim();
+    cloudEnabled = true;
+    return true;
+  }
+  APP_SECRET = null;
+  cloudEnabled = false;
   return false;
 }
-function saveCloudCreds(id,key){
-  localStorage.setItem(CRED_KEY, JSON.stringify({id:id.trim(), key:key.trim()}));
-  loadCloudCreds();
+function saveAppSecret(secret){
+  localStorage.setItem(SECRET_KEY, secret.trim());
+  loadAppSecret();
 }
-function clearCloudCreds(){
-  localStorage.removeItem(CRED_KEY);
-  JSONBIN_ID=JSONBIN_KEY=JSONBIN_URL=null;
-  cloudEnabled=false;
+function clearAppSecret(){
+  localStorage.removeItem(SECRET_KEY);
+  APP_SECRET = null;
+  cloudEnabled = false;
 }
 
 async function loadCloud(){
   if(!cloudEnabled) return null;
   setCloudStatus('busy','Lade …');
   try{
-    const res = await fetch(`${JSONBIN_URL}/latest`, {
-      headers:{ 'X-Master-Key': JSONBIN_KEY, 'X-Bin-Meta':'false' }
+    const res = await fetch(KV_LIBRARY, {
+      headers:{ 'Authorization': 'Bearer ' + APP_SECRET }
     });
+    if(res.status === 404){
+      // Worker hat den Key noch nicht – Cloud ist leer
+      setCloudStatus('ok','Synchronisiert');
+      return null;
+    }
     if(!res.ok) throw new Error('HTTP '+res.status);
     const data = await res.json();
-    // Erwarte Form { packing: { categories, template, trips } }
-    // Akzeptiere auch direkt { categories, template, trips }
+    // Worker liefert die Daten direkt zurück (kein .record-Wrapper).
+    // Den App-internen { packing: state }-Wrapper aber weiterhin auspacken.
     const payload = data.packing || data;
     if(payload && (payload.template || payload.trips)){
       setCloudStatus('ok','Synchronisiert');
@@ -620,9 +617,12 @@ async function saveCloud(){
   saveDebounce = setTimeout(async()=>{
     setCloudStatus('busy','Speichere …');
     try{
-      const res = await fetch(JSONBIN_URL, {
+      const res = await fetch(KV_LIBRARY, {
         method:'PUT',
-        headers:{ 'Content-Type':'application/json', 'X-Master-Key': JSONBIN_KEY },
+        headers:{
+          'Content-Type':'application/json',
+          'Authorization': 'Bearer ' + APP_SECRET
+        },
         body: JSON.stringify({ packing: state })
       });
       if(!res.ok) throw new Error('HTTP '+res.status);
@@ -643,17 +643,15 @@ function setCloudStatus(s,label){
 }
 
 function openCloudDialog(){
-  const c = JSON.parse(localStorage.getItem(CRED_KEY)||'null');
-  document.getElementById('cloudBin').value = c?.id || '';
-  document.getElementById('cloudKey').value = c?.key || '';
+  const s = localStorage.getItem(SECRET_KEY) || '';
+  document.getElementById('cloudSecret').value = s;
   document.getElementById('cloudDisconnectBtn').style.display = cloudEnabled ? '' : 'none';
   openDialog('dlgCloud');
 }
 async function connectCloud(){
-  const id = document.getElementById('cloudBin').value.trim();
-  const key = document.getElementById('cloudKey').value.trim();
-  if(!id || !key){ toast('Bitte beide Felder ausfüllen.'); return; }
-  saveCloudCreds(id,key);
+  const secret = document.getElementById('cloudSecret').value.trim();
+  if(!secret){ toast('Bitte das Worker Secret eingeben.'); return; }
+  saveAppSecret(secret);
   closeDialog('dlgCloud');
   // Versuche Cloud zu laden – wenn dort schon Daten sind, übernehmen wir sie
   const cloud = await loadCloud();
@@ -672,7 +670,7 @@ async function connectCloud(){
   }
 }
 function disconnectCloud(){
-  clearCloudCreds();
+  clearAppSecret();
   closeDialog('dlgCloud');
   setCloudStatus('off','Lokal');
   toast('Cloud-Verbindung getrennt.');
@@ -1377,7 +1375,7 @@ document.addEventListener('visibilitychange', ()=>{
 // Initial sequence
 (async function init(){
   loadLocal();
-  if(loadCloudCreds()){
+  if(loadAppSecret()){
     setCloudStatus('busy','Lade …');
     const cloud = await loadCloud();
     if(cloud){
