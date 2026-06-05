@@ -366,7 +366,7 @@
 <div class="container">
   <header>
     <div class="header-row">
-      <div class="logo">Pack<span class="accent">liste</span><span class="version" id="versionLabel">v1.3.0</span></div>
+      <div class="logo">Pack<span class="accent">liste</span><span class="version" id="versionLabel">v1.3.1</span></div>
       <button class="cloud-pill off" id="cloudPill" onclick="openCloudDialog()">
         <span class="dot"></span>
         <span id="cloudLabel">Lokal</span>
@@ -469,7 +469,7 @@
       </p>
       <div class="field">
         <label>Worker Secret</label>
-        <input type="text" id="cloudSecret" placeholder="dein gemeinsames Secret" autocomplete="off">
+        <input type="password" id="cloudSecret" placeholder="dein gemeinsames Secret" autocomplete="off">
       </div>
     </div>
     <div class="dialog-footer">
@@ -510,7 +510,7 @@
 /* ════════════════════════════════════════════════════════════
    ZUSTAND
    ════════════════════════════════════════════════════════════ */
-const VERSION = 'v1.3.0';
+const VERSION = 'v1.3.1';
 const STORAGE_KEY = 'packliste_state_v1';
 const SECRET_KEY = 'packliste_app_secret';
 const WORKER_URL = 'https://kv-store.neuzcore.workers.dev';

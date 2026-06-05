@@ -1,4 +1,4 @@
-const CACHE = 'packliste-v5';
+const CACHE = 'packliste-v6';
 const ASSETS = [
   './packliste.html',
   './manifest.json',
